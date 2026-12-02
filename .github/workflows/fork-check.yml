@@ -37,3 +37,27 @@ jobs:
       - name: Markdown fence tests
         working-directory: apps/desktop
         run: pnpm exec vitest run --project ui src/lib/markdown-code.test.ts src/lib/markdown-preprocess.fences.test.ts src/components/chat/shiki-highlighter.test.tsx
+
+      - name: Build renderer
+        working-directory: apps/desktop
+        run: pnpm exec vite build
+
+      - name: Stage renderer artifact
+        working-directory: apps/desktop
+        run: |
+          mkdir -p renderer-out
+          cp -a dist/. renderer-out/
+          rm -rf renderer-out/electron-main.mjs \
+                 renderer-out/electron-preload.js \
+                 renderer-out/preview-guest-preload.js \
+                 renderer-out/hermes-build.json \
+                 renderer-out/native \
+                 renderer-out/node_modules
+
+      - name: Upload renderer
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-renderer
+          path: apps/desktop/renderer-out
+          if-no-files-found: error
+          retention-days: 7
