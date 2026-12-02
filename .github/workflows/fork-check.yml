@@ -1,0 +1,39 @@
+name: Fork Check
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-markdown:
+    name: Desktop markdown checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.12.1
+          cache: pnpm
+
+      - name: Install workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck desktop
+        working-directory: apps/desktop
+        run: pnpm run typecheck
+
+      - name: Markdown fence tests
+        working-directory: apps/desktop
+        run: pnpm exec vitest run --project ui src/lib/markdown-code.test.ts src/lib/markdown-preprocess.fences.test.ts src/components/chat/shiki-highlighter.test.tsx
